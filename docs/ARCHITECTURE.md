@@ -32,6 +32,10 @@ changing engineering services. There is currently no native worker to manage.
 Future work is tracked in [reviewed local change packages](https://github.com/votecoffee/StaubliMCPServer/issues/1),
 [native SRS automation](https://github.com/votecoffee/StaubliMCPServer/issues/2), and
 [qualified CS9 diagnostics](https://github.com/votecoffee/StaubliMCPServer/issues/3).
+The [phased roadmap](ROADMAP.md) adds version-matched agent guidance, profiled
+CS8/CS9 SOAP reads and kinematics, followed by deferred controller-change design.
+Controller SOAP access and native SRS desktop/compiler automation are distinct
+adapters; neither is implemented by the existing local CS9 web reader.
 Resource ownership, exact source preimages, durable job state and ambiguous-outcome
 receipts become necessary when those adapters add native jobs or writes.
 

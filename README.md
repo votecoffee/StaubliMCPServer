@@ -43,6 +43,8 @@ Python services and an operation registry are shared by a one-shot CLI and optio
 PySide6 GUI, following the service/desktop separation used by
 [FanucMCPServer](https://github.com/votecoffee/FanucMCPServer).
 Core calls do not import Qt or initialize SRS. See [capabilities and planned adapters](docs/ARCHITECTURE.md).
+The [roadmap](docs/ROADMAP.md) covers version-matched agent guidance, CS8/CS9 SOAP
+reads and kinematics, bounded diagnostics, and deferred controller-change workflows.
 
 This phase does not deploy programs, move robots or write controller settings.
 File analysis establishes saved-source evidence, not SRS compilation or runtime acceptance.
