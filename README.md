@@ -20,9 +20,9 @@ integration; this version contains no MCP server or background listener.
 ## Install
 
 Download the Windows x64 ZIP from [Releases](https://github.com/votecoffee/StaubliMCPServer/releases/latest).
-Extract the whole archive and open `StaubliWorkbench.exe`. Use `staubli.exe catalog`
-from PowerShell for the bundled CLI. The portable download includes its Python and Qt runtime.
-Keep the `_internal` folder beside the executables.
+Extract the whole archive and open `StaubliWorkbench.exe`. From the extracted
+`StaubliWorkbench` directory, run `.\cli\staubli.exe catalog` for the bundled CLI.
+The portable download includes its Python and Qt runtime. Keep the folder layout intact.
 
 For a source checkout, use Python 3.11 or later. SRS and its license are separate.
 Offline inspection works without SRS.

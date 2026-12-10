@@ -1,6 +1,7 @@
 param(
     [Parameter(Mandatory)][string]$Python,
-    [Parameter(Mandatory)][string]$BuildDirectory
+    [Parameter(Mandatory)][string]$BuildDirectory,
+    [switch]$PackageExisting
 )
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
@@ -8,10 +9,13 @@ $Python = (Resolve-Path -LiteralPath $Python).Path
 if ((& $Python -c 'import platform,sys; print(platform.machine() if sys.platform=="win32" else "")') -ne 'AMD64') {
     throw 'Use an x64 Windows Python environment.'
 }
-if (Test-Path -LiteralPath $BuildDirectory) { throw 'Choose a new, empty build path.' }
-$build = (New-Item -ItemType Directory -Path $BuildDirectory).FullName
+if ($PackageExisting) {
+    $build = (Resolve-Path -LiteralPath $BuildDirectory).Path
+} else {
+    if (Test-Path -LiteralPath $BuildDirectory) { throw 'Choose a new, empty build path.' }
+    $build = (New-Item -ItemType Directory -Path $BuildDirectory).FullName
+}
 $dist = Join-Path $build 'dist'
-$desktop = Join-Path $dist 'StaubliWorkbench'
 $version = & $Python -c "import sys; sys.path.insert(0, sys.argv[1]); from staubli_workbench import __version__; print(__version__)" $repo
 function Freeze-App([string]$Name, [string]$Entry, [string]$ConsoleMode) {
     & $Python -m PyInstaller --noconfirm --noupx $ConsoleMode --name $Name `
@@ -19,24 +23,24 @@ function Freeze-App([string]$Name, [string]$Entry, [string]$ConsoleMode) {
         --specpath $build --icon (Join-Path $repo 'docs/media/logo.ico') (Join-Path $repo $Entry)
     if ($LASTEXITCODE -ne 0) { throw "Packaging failed for $Name." }
 }
-Freeze-App 'StaubliWorkbench' 'scripts/windows_gui.py' '--windowed'
-Freeze-App 'staubli' 'scripts/windows_cli.py' '--console'
-
-# Both executables use the same onedir layout. Only merge identical files.
+if (-not $PackageExisting) {
+    Freeze-App 'StaubliWorkbench' 'scripts/windows_gui.py' '--windowed'
+    Freeze-App 'staubli' 'scripts/windows_cli.py' '--console'
+}
+$frozenGui = Join-Path $dist 'StaubliWorkbench'
 $cli = Join-Path $dist 'staubli'
-$cliRoot = Join-Path $cli '_internal'
-foreach ($file in Get-ChildItem -LiteralPath $cliRoot -File -Recurse) {
-    $destination = Join-Path $desktop ('_internal/' + [IO.Path]::GetRelativePath($cliRoot, $file.FullName))
-    if (Test-Path -LiteralPath $destination) {
-        if ((Get-FileHash -LiteralPath $file.FullName).Hash -ne (Get-FileHash -LiteralPath $destination).Hash) {
-            throw "GUI and CLI bundle different versions of $destination"
-        }
-    } else {
-        New-Item -ItemType Directory -Force -Path (Split-Path $destination) | Out-Null
-        Copy-Item -LiteralPath $file.FullName -Destination $destination
+foreach ($exe in (Join-Path $frozenGui 'StaubliWorkbench.exe'), (Join-Path $cli 'staubli.exe')) {
+    if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) {
+        throw "Missing frozen executable at $exe"
     }
 }
-Copy-Item -LiteralPath (Join-Path $cli 'staubli.exe') -Destination $desktop
+$stage = Join-Path $build 'package-stage'
+if (Test-Path -LiteralPath $stage) { throw 'Package staging directory already exists.' }
+New-Item -ItemType Directory -Path $stage | Out-Null
+$desktop = Join-Path $stage 'StaubliWorkbench'
+Copy-Item -LiteralPath $frozenGui -Destination $desktop -Recurse
+# PyInstaller can produce different standard-library archives for each entry point.
+Copy-Item -LiteralPath $cli -Destination (Join-Path $desktop 'cli') -Recurse
 Copy-Item -LiteralPath (Join-Path $repo 'examples/demo-cell') -Destination (Join-Path $desktop 'demo-cell') -Recurse
 Copy-Item -LiteralPath (Join-Path $repo 'LICENSE') -Destination $desktop
 Copy-Item -LiteralPath (Join-Path $repo 'scripts/WINDOWS-README.txt') -Destination (Join-Path $desktop 'README.txt')

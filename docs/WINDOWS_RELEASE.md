@@ -16,7 +16,7 @@ a portable ZIP and `SHA256SUMS.txt`. Qt and Python bindings remain as separate
 libraries in the bundle. The ZIP includes the synthetic example, credits and
 source links. The build does not sign the executables.
 
-Extract the ZIP in a fresh folder. Launch the GUI and check `staubli.exe catalog`,
+Extract the ZIP in a fresh folder. Launch the GUI and check `.\cli\staubli.exe catalog`,
 `project.inspect` and `val3.analyze` against the bundled `demo-cell`. Validate the
 archive checksum before publishing it with the corresponding Git tag.
 

@@ -1,8 +1,8 @@
 Stäubli Workbench for Windows x64
 
 Extract the whole ZIP to a local folder. Open StaubliWorkbench.exe for the
-desktop app or run staubli.exe catalog from PowerShell in that folder.
-Keep _internal next to both executables. No Python installation is required.
+desktop app or run .\cli\staubli.exe catalog from PowerShell in that folder.
+Keep each _internal folder next to its executable. No Python installation is required.
 
 Try the demo-cell folder with project.inspect, then select its start.pgx
 file with val3.analyze. The example is synthetic and intended for offline
