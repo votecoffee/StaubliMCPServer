@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="start">
+    <Code><![CDATA[begin
+  reportSample()
+end]]></Code>
+  </Program>
+  <Program name="reportSample">
+    <Code><![CDATA[begin
+  // Synthetic source for offline inspection.
+end]]></Code>
+  </Program>
+</Programs>
